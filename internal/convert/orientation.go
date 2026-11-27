@@ -78,7 +78,7 @@ func tiffOrientation(data []byte) int {
 		return 1
 	}
 	count := int(order.Uint16(data[ifd : ifd+2]))
-	for i := 0; i < count; i++ {
+	for i := range count {
 		entry := ifd + 2 + i*12
 		if entry+12 > len(data) {
 			break
@@ -106,8 +106,8 @@ func applyOrientation(src image.Image, orientation int) image.Image {
 		dw, dh = h, w
 	}
 	dst := image.NewRGBA(image.Rect(0, 0, dw, dh))
-	for y := 0; y < h; y++ {
-		for x := 0; x < w; x++ {
+	for y := range h {
+		for x := range w {
 			dx, dy := orientationCoord(x, y, w, h, orientation)
 			dst.Set(dx, dy, src.At(bounds.Min.X+x, bounds.Min.Y+y))
 		}

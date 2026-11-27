@@ -20,8 +20,8 @@ import (
 // makeTestImage builds an opaque gradient image
 func makeTestImage(w, h int) *image.RGBA {
 	img := image.NewRGBA(image.Rect(0, 0, w, h))
-	for y := 0; y < h; y++ {
-		for x := 0; x < w; x++ {
+	for y := range h {
+		for x := range w {
 			img.SetRGBA(x, y, color.RGBA{
 				R: uint8(x*7 + y*3),
 				G: uint8(x*3 + y*11),
@@ -97,8 +97,8 @@ func TestLosslessRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("decode failed: %v", err)
 	}
-	for y := 0; y < 24; y++ {
-		for x := 0; x < 32; x++ {
+	for y := range 24 {
+		for x := range 32 {
 			wantR, wantG, wantB, wantA := src.At(x, y).RGBA()
 			gotR, gotG, gotB, gotA := got.At(x, y).RGBA()
 			if wantR != gotR || wantG != gotG || wantB != gotB || wantA != gotA {
@@ -113,8 +113,8 @@ func TestLosslessRoundTrip(t *testing.T) {
 func TestQualityAffectsSize(t *testing.T) {
 	img := image.NewRGBA(image.Rect(0, 0, 128, 128))
 	state := uint32(1)
-	for y := 0; y < 128; y++ {
-		for x := 0; x < 128; x++ {
+	for y := range 128 {
+		for x := range 128 {
 			state = state*1664525 + 1013904223
 			v := uint8(state >> 24)
 			img.SetRGBA(x, y, color.RGBA{R: v, G: uint8(v >> 1), B: uint8(v ^ 0xff), A: 255})
@@ -179,8 +179,8 @@ func TestExifOrientation(t *testing.T) {
 // TestApplyOrientation checks the pixel mapping for a clockwise rotation
 func TestApplyOrientation(t *testing.T) {
 	src := image.NewRGBA(image.Rect(0, 0, 2, 3))
-	for y := 0; y < 3; y++ {
-		for x := 0; x < 2; x++ {
+	for y := range 3 {
+		for x := range 2 {
 			src.SetRGBA(x, y, color.RGBA{R: uint8(x + 1), G: uint8(y + 1), A: 255})
 		}
 	}

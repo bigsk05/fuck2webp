@@ -17,23 +17,15 @@ func runJobs(jobs []job, cfg Config) []result {
 		return results
 	}
 
-	workers := cfg.Workers
-	if workers < 1 {
-		workers = 1
-	}
-	if workers > len(jobs) {
-		workers = len(jobs)
-	}
+	workers := min(max(cfg.Workers, 1), len(jobs))
 	indexes := make(chan int, workers*2)
 	var wg sync.WaitGroup
-	for i := 0; i < workers; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range workers {
+		wg.Go(func() {
 			for idx := range indexes {
 				results[idx] = process(jobs[idx], cfg)
 			}
-		}()
+		})
 	}
 	for i := range jobs {
 		indexes <- i

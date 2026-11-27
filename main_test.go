@@ -82,8 +82,8 @@ func TestRootCommandConvertsImage(t *testing.T) {
 	dir := t.TempDir()
 	src := filepath.Join(dir, "src.png")
 	img := image.NewRGBA(image.Rect(0, 0, 4, 4))
-	for y := 0; y < 4; y++ {
-		for x := 0; x < 4; x++ {
+	for y := range 4 {
+		for x := range 4 {
 			img.Set(x, y, color.RGBA{R: uint8(x * 50), G: uint8(y * 50), B: 128, A: 255})
 		}
 	}
