@@ -25,7 +25,7 @@ jobs:
           set -e
           sed -i 's#https\?://dl-cdn.alpinelinux.org/alpine#http://mirrors.98e-1.net/alpine#g' /etc/apk/repositories
           apk update
-          apk add --no-cache git ca-certificates curl tar xz
+          apk add --no-cache git ca-certificates curl tar xz build-base
 
       - name: Get Go version from go.mod
         id: get_go_version
@@ -101,8 +101,10 @@ jobs:
           export PATH=/usr/local/go/bin:$PATH
           export GOPROXY=https://goproxy.cn,direct
           export GOSUMDB=off
-          go test .\...
-          go vet .\...
+          export GOTOOLCHAIN=local
+          export CGO_ENABLED=1
+          go test ./...
+          go vet ./...
 
       - name: Build Go application
         shell: sh
@@ -111,6 +113,8 @@ jobs:
           export PATH=/usr/local/go/bin:$PATH
           export GOPROXY=https://goproxy.cn,direct
           export GOSUMDB=off
+          export GOTOOLCHAIN=local
+          export CGO_ENABLED=1
           echo "Building Go application for linux/amd64..."
           go mod download
           GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -trimpath -o ${{ env.APP_NAME }}
