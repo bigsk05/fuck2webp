@@ -18,7 +18,7 @@ Batch image converter that writes WebP files from common raster inputs.
 ## Requirements
 
 - Go 1.27.4 or newer, as declared in `go.mod`
-- A C compiler for cgo; WebP encoding uses bundled libwebp sources, so no extra shared library is needed
+- No cgo or external C compiler; all dependencies are pure Go and cross-compile cleanly
 
 ## Build
 
@@ -31,6 +31,15 @@ go build -o fuck2webp .
 ```
 
 The binary is written to `./fuck2webp`.
+
+### Cross-compilation
+
+No C toolchain is needed, so any Go target can be built with `CGO_ENABLED=0`:
+
+```bash
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o fuck2webp-linux-amd64 .
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -o fuck2webp-windows-amd64.exe .
+```
 
 ## Usage
 

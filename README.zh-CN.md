@@ -18,7 +18,7 @@
 ## 环境要求
 
 - Go 1.27.4 或更高版本，以 `go.mod` 声明为准
-- 需要 C 编译器以支持 cgo；WebP 编码使用内置的 libwebp 源码，无需额外动态库
+- 无需 cgo 或外部 C 编译器；所有依赖均为纯 Go，可干净地交叉编译
 
 ## 构建
 
@@ -31,6 +31,15 @@ go build -o fuck2webp .
 ```
 
 二进制文件生成在 `./fuck2webp`。
+
+### 交叉编译
+
+无需 C 工具链，设置 `CGO_ENABLED=0` 后即可构建任意 Go 目标平台：
+
+```bash
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o fuck2webp-linux-amd64 .
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -o fuck2webp-windows-amd64.exe .
+```
 
 ## 用法
 

@@ -10,7 +10,6 @@ import (
 	"image/png"
 	"testing"
 
-	"github.com/chai2010/webp"
 	"golang.org/x/image/bmp"
 	"golang.org/x/image/tiff"
 	xwebp "golang.org/x/image/webp"
@@ -94,7 +93,7 @@ func TestLosslessRoundTrip(t *testing.T) {
 	if err := Encode(&out, src, Options{Lossless: true}); err != nil {
 		t.Fatalf("encode failed: %v", err)
 	}
-	got, err := webp.Decode(bytes.NewReader(out.Bytes()))
+	got, err := xwebp.Decode(bytes.NewReader(out.Bytes()))
 	if err != nil {
 		t.Fatalf("decode failed: %v", err)
 	}
@@ -121,17 +120,24 @@ func TestQualityAffectsSize(t *testing.T) {
 			img.SetRGBA(x, y, color.RGBA{R: v, G: uint8(v >> 1), B: uint8(v ^ 0xff), A: 255})
 		}
 	}
-	var low, high bytes.Buffer
+	var low, high, zero bytes.Buffer
 	if err := Encode(&low, img, Options{Quality: 10}); err != nil {
 		t.Fatal(err)
 	}
 	if err := Encode(&high, img, Options{Quality: 95}); err != nil {
 		t.Fatal(err)
 	}
+	if err := Encode(&zero, img, Options{Quality: 0}); err != nil {
+		t.Fatal(err)
+	}
 	assertWebP(t, low.Bytes())
 	assertWebP(t, high.Bytes())
+	assertWebP(t, zero.Bytes())
 	if high.Len() <= low.Len() {
 		t.Fatalf("higher quality should be larger: q10=%d q95=%d", low.Len(), high.Len())
+	}
+	if zero.Len() >= high.Len() {
+		t.Fatalf("zero quality should not use the encoder default: q0=%d q95=%d", zero.Len(), high.Len())
 	}
 }
 

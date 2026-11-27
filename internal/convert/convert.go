@@ -9,7 +9,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/chai2010/webp"
+	webp "github.com/linzeyan/webp-go"
 	"golang.org/x/image/bmp"
 	"golang.org/x/image/tiff"
 
@@ -26,6 +26,9 @@ type Options struct {
 
 // DefaultQuality is the lossy quality used by the command line
 const DefaultQuality float32 = 80
+
+// minLossyQuality keeps zero CLI quality distinct from the encoder default
+const minLossyQuality float32 = 0.01
 
 // SupportedExt reports whether ext is a supported input extension
 func SupportedExt(ext string) bool {
@@ -76,9 +79,12 @@ func Decode(r io.Reader, ext string) (image.Image, error) {
 // Encode writes img to w as WebP
 func Encode(w io.Writer, img image.Image, o Options) error {
 	quality := clampQuality(o.Quality)
+	if !o.Lossless && quality == 0 {
+		quality = minLossyQuality
+	}
 	err := webp.Encode(w, img, &webp.Options{
-		Lossless: o.Lossless,
-		Quality:  quality,
+		Lossy:   !o.Lossless,
+		Quality: quality,
 	})
 	if err != nil {
 		return apperr.WithContext(apperr.Wrap(apperr.ErrEncode, err), "encode webp")
